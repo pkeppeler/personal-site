@@ -9,3 +9,15 @@ allowBuilds:
   # They were silently skipped under pnpm 10 and the build worked.
   esbuild: false
   workerd: false
+
+# 10080 minutes = 7 days.
+minimumReleaseAge: 10080
+minimumReleaseAgeStrict: true
+strictDepBuilds: true
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+# Exemption by the owner: workbox-build 7.4.1 requires this package, and its
+# 3.0.0-pre1 release has weaker trust evidence. Remove the entry when
+# workbox-build no longer depends on it.
+trustPolicyExclude:
+  - '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1'

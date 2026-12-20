@@ -109,6 +109,11 @@ Keep posts portable across markdown-based static site generators:
 - **Always install with `pnpm install --frozen-lockfile`** locally and in CI.
   Never use plain `pnpm install` in automated contexts. Plain `pnpm install`
   is only acceptable when deliberately adding or updating a dependency.
+- The 7-day dependency cooldown lives in `pnpm-workspace.yaml`. For a
+  security fix younger than 7 days, add the package to
+  `minimumReleaseAgeExclude` (`pnpm audit --fix` does this); for a
+  trust-policy false alarm, add it to `trustPolicyExclude`. Both with a
+  reason, and both the owner's decision.
 
 ### Lifecycle scripts
 
@@ -254,7 +259,7 @@ To add a new installable tool:
    do not create a subdirectory).
 2. Create the manifest: `public/tools/<slug>/manifest.webmanifest` with
    `start_url` and `scope` both set to `/tools/<slug>/`.
-3. Generate icons: `npm run icons -- <slug>` (uses
+3. Generate icons: `pnpm run icons -- <slug>` (uses
    scripts/generate-tool-icons.mjs to produce 192, 512, and
    512-maskable PNGs from favicon.svg; pass a custom SVG path as
    the second arg if needed).
