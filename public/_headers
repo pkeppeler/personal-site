@@ -1,0 +1,39 @@
+# Cloudflare sets HSTS, nosniff, X-Frame-Options and Referrer-Policy for the
+# zone. scripts/check-csp.mjs reads this file. A path that needs more detaches
+# the policy (`! Content-Security-Policy`) and states its own in full.
+
+/*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Feeds, sitemaps and images opened on their own: the browser's view of them
+# styles itself inline.
+/*.png
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/*.xml
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Episode pages: the copy button, and Shiki's style attributes.
+/guides/claude/:episode/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# Posts: Shiki's style attributes on code blocks.
+/posts/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# The service worker: it loads workbox and fetches what it caches.
+/tools/sw.js
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+# The viewer renders the reader's markdown, which may carry inline styles, and
+# images and media from data: or any https address. Scripts stay 'self'.
+/tools/viewer/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' data: https:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
