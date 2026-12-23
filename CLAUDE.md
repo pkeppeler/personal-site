@@ -115,6 +115,11 @@ Keep posts portable across markdown-based static site generators:
   trust-policy false alarm, add it to `trustPolicyExclude`. Both with a
   reason, and both the owner's decision.
 
+### Security headers
+
+Security headers, the CSP included, live in `public/_headers`; `pnpm build`
+fails a page the CSP would block.
+
 ### Lifecycle scripts
 
 - `pnpm-workspace.yaml` holds the `allowBuilds` map (pnpm 11+). Every
@@ -263,14 +268,15 @@ To add a new installable tool:
    scripts/generate-tool-icons.mjs to produce 192, 512, and
    512-maskable PNGs from favicon.svg; pass a custom SVG path as
    the second arg if needed).
-4. Link the manifest, the service-worker registration script, and
-   the standalone-mode nav-hiding rule in the tool's page head, via
-   the BaseLayout named `head` slot:
+4. Link the manifest and the service-worker registration script in
+   the tool's page head, via the BaseLayout named `head` slot, hide the
+   nav in standalone mode from the page's own `<style>`, and give the
+   page a rule in `public/_headers` like the viewer's:
      <link slot="head" rel="manifest" href="/tools/<slug>/manifest.webmanifest">
      <script slot="head" is:inline src="/registerSW.js"></script>
-     <style slot="head" is:inline>
+     <style>
        @media (display-mode: standalone) {
-         body header nav { display: none; }
+         :global(body header nav) { display: none; }
        }
      </style>
 5. Build and verify in Chrome DevTools > Application that the page
@@ -280,7 +286,7 @@ To add a non-installable tool, do only step 1. It stays pure static
 HTML with no service worker and no install affordance.
 
 The top nav is hidden inside installed PWAs via a per-tool
-`@media (display-mode: standalone)` rule in the tool's head (step 4).
+`@media (display-mode: standalone)` rule in the tool's page (step 4).
 Installed tools feel self-contained; regular browser tabs are
 unaffected. The rule is intentionally per-tool rather than in
 global.css because Chrome on Android offers "universal install" on

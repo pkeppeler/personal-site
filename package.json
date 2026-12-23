@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build && node scripts/check-no-scripts.mjs",
+    "build": "astro build && node scripts/check-no-scripts.mjs && node scripts/check-csp.mjs",
     "preview": "astro preview",
     "astro": "astro",
     "icons": "node scripts/generate-tool-icons.mjs"
