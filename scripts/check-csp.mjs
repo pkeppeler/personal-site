@@ -10,7 +10,11 @@ const dist = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const rules = [];
 for (const line of (await readFile(resolve(dist, '_headers'), 'utf8')).split('\n')) {
   if (line.startsWith('/')) {
-    const source = line.trim().replace(/\./g, '\\.').replace(/\*/g, '.*').replace(/:\w+/g, '[^/]+');
+    const source = line
+      .trim()
+      .replace(/[\\^$.|?+()[\]{}]/g, '\\$&')
+      .replace(/\*/g, '.*')
+      .replace(/:\w+/g, '[^/]+');
     rules.push({ path: new RegExp(`^${source}$`), lines: [] });
   } else if (/^\s+\S/.test(line)) rules.at(-1).lines.push(line.trim());
 }
